@@ -84,7 +84,10 @@ function App() {
     if (!isAuthenticated || !settings.scriptUrl) return;
 
     let isMounted = true;
+    let inFlight = false;
     const fetchRealtimeData = async () => {
+      if (inFlight) return;
+      inFlight = true;
       try {
         setIsSyncing(true);
         setIsSyncingGlobal(true);
@@ -146,7 +149,8 @@ function App() {
           }
 
           const fetchedTeachers = res.teachers || [];
-          if (JSON.stringify(fetchedTeachers) !== JSON.stringify(teachers)) {
+          const localTeachers = useStore.getState().teachers;
+          if (JSON.stringify(fetchedTeachers) !== JSON.stringify(localTeachers)) {
             setTeachers(fetchedTeachers);
           }
           setLastSyncedAt(new Date().toLocaleTimeString('id-ID'));
@@ -154,6 +158,7 @@ function App() {
       } catch (e) {
         console.error("Auto sync failed:", e);
       } finally {
+        inFlight = false;
         if (isMounted) {
           setIsSyncing(false);
           setIsSyncingGlobal(false);
@@ -161,12 +166,22 @@ function App() {
       }
     };
 
+    const onWake = () => {
+      if (document.visibilityState === 'visible') fetchRealtimeData();
+    };
+
     fetchRealtimeData(); 
     const interval = setInterval(fetchRealtimeData, 30000); 
+    window.addEventListener('focus', onWake);
+    document.addEventListener('visibilitychange', onWake);
+    window.addEventListener('online', onWake);
     
     return () => {
       isMounted = false;
       clearInterval(interval);
+      window.removeEventListener('focus', onWake);
+      document.removeEventListener('visibilitychange', onWake);
+      window.removeEventListener('online', onWake);
     };
   }, [isAuthenticated, settings.scriptUrl, setStudents, setTeachers]);
 
@@ -174,7 +189,7 @@ function App() {
     return <Login />;
   }
 
-  const displayName = settings.schoolName || settings.appName || 'SDN Citapen';
+  const displayName = settings.schoolName || settings.appName || 'SDN Anjir Pasar Kota II.2';
 
   const handleLogout = () => {
     setShowLogoutConfirm(true);

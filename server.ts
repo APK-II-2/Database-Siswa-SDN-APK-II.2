@@ -20,7 +20,7 @@ function readSettings() {
       console.error("Error reading settings file:", e);
     }
   }
-  return { scriptUrl: "", appName: "EduConnect", folderId: "", adminUsername: "admin", adminPassword: "admin", schoolLogoUrl: "", tahunPelajaran: "2025/2026", schoolName: "" };
+  return { scriptUrl: "", appName: "EduConnect", folderId: "", adminUsername: "admin", adminPassword: "admin", schoolLogoUrl: "", tahunPelajaran: "2025/2026", schoolName: "SDN Anjir Pasar Kota II.2" };
 }
 
 // Helper to write settings

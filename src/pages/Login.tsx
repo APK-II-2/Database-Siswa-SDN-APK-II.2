@@ -11,7 +11,7 @@ export default function Login() {
   const [error, setError] = useState('');
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
-  const schoolName = settings?.schoolName || 'SDN Citapen';
+  const schoolName = settings?.schoolName || 'SDN Anjir Pasar Kota II.2';
   const subtitle = (settings?.appName && settings.appName.trim().toLowerCase() !== schoolName.trim().toLowerCase()) 
     ? settings.appName 
     : 'Sistem Informasi Siswa';

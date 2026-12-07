@@ -14,7 +14,7 @@ export const useStore = create<AppState>()(
       isAuthenticated: false,
       students: [],
       teachers: [],
-      settings: { scriptUrl: '', appName: 'EduConnect', folderId: '', tahunPelajaran: '2025/2026', schoolName: 'SDN Citapen' },
+      settings: { scriptUrl: '', appName: 'EduConnect', folderId: '', tahunPelajaran: '2025/2026', schoolName: 'SDN Anjir Pasar Kota II.2' },
       isLoading: false,
       error: null,
       lastSyncedAt: null,
@@ -59,11 +59,16 @@ export const useStore = create<AppState>()(
     {
       name: 'sis-storage',
       onRehydrateStorage: () => (state) => {
-        if (state && Array.isArray(state.students) && state.students.length > 0) {
+        if (!state) return;
+        if (Array.isArray(state.students) && state.students.length > 0) {
           const hasUncleaned = state.students.some(s => s.class && s.class !== normalizeClassName(s.class));
           if (hasUncleaned) {
             state.students = state.students.map(cleanStudentClass);
           }
+        }
+        // Migrate old default school name to the new one (keeps custom names intact).
+        if (state.settings && (!state.settings.schoolName || state.settings.schoolName === 'SDN Citapen')) {
+          state.settings.schoolName = 'SDN Anjir Pasar Kota II.2';
         }
       },
     }
